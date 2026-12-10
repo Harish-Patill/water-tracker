@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1e88e5">
+<meta name="theme-color" content="#1A8FD1">
 <title>Water Tracker</title>
 <style>
-:root{--bg:#eef6fb;--card:#ffffff;--text:#1b2b36;--muted:#6b7f8c;--accent:#1e88e5;--accent-soft:#e3f1fc;--track:#dbe9f3;--danger:#e53935;--green:#2ea043;--tabh:64px;}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1a22;--card:#17262f;--text:#e8f1f7;--muted:#8aa0ae;--accent:#4fa8f0;--accent-soft:#1d3142;--track:#22353f;--danger:#ef5350;--green:#2ea043;}}
-:root[data-theme="dark"]{--bg:#0f1a22;--card:#17262f;--text:#e8f1f7;--muted:#8aa0ae;--accent:#4fa8f0;--accent-soft:#1d3142;--track:#22353f;--danger:#ef5350;--green:#2ea043;}
+:root{--bg:#EEF8FC;--card:#FFFFFF;--text:#0B3650;--muted:#5F8196;--accent:#1A8FD1;--accent-soft:#DDF1FA;--track:#D3EAF5;--danger:#D9534F;--met:#38B6FF;--tabh:66px;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#081B28;--card:#0F2A3C;--text:#E4F4FB;--muted:#7FA3B8;--accent:#3AAEE8;--accent-soft:#16384E;--track:#1B3A4F;--danger:#EF6B6B;--met:#38B6FF;}}
+:root[data-theme="dark"]{--bg:#081B28;--card:#0F2A3C;--text:#E4F4FB;--muted:#7FA3B8;--accent:#3AAEE8;--accent-soft:#16384E;--track:#1B3A4F;--danger:#EF6B6B;--met:#38B6FF;}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 [hidden]{display:none !important;}
 html,body{height:100%;}
@@ -25,9 +25,9 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .ring{position:relative;width:170px;height:170px;margin:10px auto 0;}
 .ring svg{transform:rotate(-90deg);width:100%;height:100%;}
 .ring .bg{stroke:var(--track);}
-.ring .fg{stroke:var(--accent);transition:stroke-dashoffset .5s ease;}
+.ring .fg{transition:stroke-dashoffset .5s ease;}
 .ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.ring-text .big{font-size:30px;font-weight:700;}
+.ring-text .big{font-size:30px;font-weight:700;color:var(--accent);}
 .ring-text .small{font-size:13px;color:var(--muted);margin-top:2px;}
 .status{font-size:14px;color:var(--muted);margin-top:8px;min-height:20px;}
 .log-area{flex:1 1 auto;overflow-y:auto;margin-top:14px;padding:0 2px;}
@@ -40,42 +40,40 @@ ul.log li button{font:inherit;font-size:13px;padding:4px 10px;background:transpa
 .empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 0;}
 .link{font:inherit;font-size:13px;background:none;border:none;color:var(--accent);cursor:pointer;padding:4px 6px;}
 
-.dock{flex:0 0 auto;padding:12px 0 6px;display:flex;flex-direction:column;align-items:center;gap:12px;}
-.picker{width:100%;max-width:300px;display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:999px;padding:8px 18px;box-shadow:0 2px 10px rgba(0,0,0,.08);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;}
-.picker .arrow{color:var(--muted);font-size:18px;}
-.picker .val{font-size:18px;font-weight:700;}
-.picker .val small{font-size:13px;color:var(--muted);font-weight:500;margin-left:2px;}
-.picker-hint{font-size:12px;color:var(--muted);margin-top:-6px;}
-.drink{width:92px;height:92px;border-radius:50%;border:none;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(30,136,229,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s;}
-.drink:active{transform:scale(.94);}
-.drink .plus{font-size:30px;line-height:1;}
-.drink.flash{background:var(--green);}
+.dock{flex:0 0 auto;padding:12px 0 8px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.drink{width:104px;height:104px;border-radius:50%;border:none;background:linear-gradient(135deg,#5FDDF0 0%,#1A8FD1 100%);color:#fff;font:inherit;cursor:grab;box-shadow:0 8px 22px rgba(26,143,209,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .25s ease, background .3s;}
+.drink:active{cursor:grabbing;}
+.drink.dragging{transition:none;}
+.drink .plus{font-size:28px;line-height:1;font-weight:300;}
+.drink .amt{font-size:15px;font-weight:700;}
+.drink.flash{background:var(--met);}
+.dock-hint{font-size:12px;color:var(--muted);}
 
-/* Cards (Stats + Settings) */
-.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05);}
+/* Cards */
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(26,143,209,.08);}
 .card h2{font-size:14px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px;}
 .chart{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:150px;}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
 .bar{width:100%;max-width:34px;background:var(--track);border-radius:8px 8px 4px 4px;height:100%;display:flex;align-items:flex-end;overflow:hidden;}
 .bar div{width:100%;background:var(--accent);border-radius:8px 8px 4px 4px;transition:height .4s ease;}
-.bar div.met{background:var(--green);}
+.bar div.met{background:var(--met);}
 .col span{font-size:11px;color:var(--muted);}
 #heat{display:grid;grid-template-rows:repeat(7,1fr);grid-template-columns:repeat(26,1fr);grid-auto-flow:column;gap:3px;}
 .hc{aspect-ratio:1;border-radius:3px;background:var(--track);}
-.hc.l1{background:rgba(46,160,67,.25);}
-.hc.l2{background:rgba(46,160,67,.45);}
-.hc.l3{background:rgba(46,160,67,.7);}
-.hc.l4{background:var(--green);}
+.hc.l1{background:rgba(56,182,255,.25);}
+.hc.l2{background:rgba(56,182,255,.45);}
+.hc.l3{background:rgba(56,182,255,.72);}
+.hc.l4{background:var(--met);}
 .hint{font-size:12px;color:var(--muted);margin-top:8px;}
 .goalrow{display:flex;gap:8px;align-items:center;}
 .goalrow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--track);background:var(--bg);color:var(--text);}
 .btn-small{font:inherit;font-size:15px;font-weight:600;border:none;border-radius:12px;padding:12px 16px;background:var(--accent);color:#fff;cursor:pointer;}
 .btn-outline{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--track);border-radius:12px;padding:12px;background:transparent;color:var(--danger);cursor:pointer;width:100%;margin-top:12px;}
 
-/* Bottom tab bar */
+/* Tab bar */
 .tabs{position:absolute;left:0;right:0;bottom:0;height:calc(var(--tabh) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--card);border-top:1px solid var(--track);display:flex;max-width:460px;margin:0 auto;}
-.tab{flex:1;background:none;border:none;font:inherit;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;}
-.tab .ic{font-size:20px;line-height:1;}
+.tab{flex:1;background:none;border:none;font:inherit;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .tab.active{color:var(--accent);font-weight:600;}
 </style>
 </head>
@@ -87,8 +85,14 @@ ul.log li button{font:inherit;font-size:13px;padding:4px 10px;background:transpa
     <div class="ring-wrap">
       <div class="ring">
         <svg viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="wg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#5FDDF0"/>
+              <stop offset="1" stop-color="#1A8FD1"/>
+            </linearGradient>
+          </defs>
           <circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="11"></circle>
-          <circle id="fg" class="fg" cx="60" cy="60" r="52" fill="none" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+          <circle id="fg" class="fg" cx="60" cy="60" r="52" fill="none" stroke="url(#wg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
         </svg>
         <div class="ring-text">
           <div class="big" id="pctText">0%</div>
@@ -107,16 +111,11 @@ ul.log li button{font:inherit;font-size:13px;padding:4px 10px;background:transpa
     </div>
 
     <div class="dock">
-      <div class="picker" id="picker" aria-label="Swipe left or right to change amount">
-        <span class="arrow">‹</span>
-        <span class="val" id="pickVal">250<small>ml</small></span>
-        <span class="arrow">›</span>
-      </div>
-      <div class="picker-hint">Swipe to change amount</div>
-      <button class="drink" id="drink" aria-label="Log water">
+      <button class="drink" id="drink" aria-label="Tap to log water, slide left or right to change amount">
         <span class="plus">+</span>
-        <span>Drink 250</span>
+        <span class="amt" id="drinkAmt">250 ml</span>
       </button>
+      <div class="dock-hint">Slide the button ← → to change amount · Tap to add</div>
     </div>
   </section>
 
@@ -126,13 +125,13 @@ ul.log li button{font:inherit;font-size:13px;padding:4px 10px;background:transpa
     <div class="card">
       <h2>Last 7 days</h2>
       <div class="chart" id="chart"></div>
-      <div class="hint">Green bars mean you hit your goal.</div>
+      <div class="hint">Sky blue bars mean you hit your goal.</div>
     </div>
     <div class="card">
       <h2>Goal calendar</h2>
       <div id="heat"></div>
       <div class="hint" id="heatSummary"></div>
-      <div class="hint">Full green means you hit your goal; lighter squares mean you drank some water.</div>
+      <div class="hint">Full blue means you hit your goal; lighter squares mean you drank some water.</div>
     </div>
   </section>
 
@@ -156,9 +155,18 @@ ul.log li button{font:inherit;font-size:13px;padding:4px 10px;background:transpa
 
   <!-- TAB BAR -->
   <nav class="tabs">
-    <button class="tab active" data-tab="home"><span class="ic">💧</span>Home</button>
-    <button class="tab" data-tab="stats"><span class="ic">📊</span>Stats</button>
-    <button class="tab" data-tab="settings"><span class="ic">⚙️</span>Settings</button>
+    <button class="tab active" data-tab="home">
+      <svg viewBox="0 0 24 24"><path d="M12 2.5C9 7 6 10.5 6 14.5a6 6 0 0 0 12 0C18 10.5 15 7 12 2.5z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" data-tab="stats">
+      <svg viewBox="0 0 24 24"><rect x="4" y="12" width="3.5" height="8" rx="1"/><rect x="10.25" y="7" width="3.5" height="13" rx="1"/><rect x="16.5" y="3" width="3.5" height="17" rx="1"/></svg>
+      <span>Stats</span>
+    </button>
+    <button class="tab" data-tab="settings">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2.2" fill="var(--card)"/><circle cx="15" cy="12" r="2.2" fill="var(--card)"/><circle cx="8" cy="18" r="2.2" fill="var(--card)"/></svg>
+      <span>Settings</span>
+    </button>
   </nav>
 
 </div>
@@ -305,10 +313,8 @@ ul.log li button{font:inherit;font-size:13px;padding:4px 10px;background:transpa
     document.getElementById('heatSummary').textContent = metCount + ' day' + (metCount === 1 ? '' : 's') + ' goal met in the last 6 months';
   }
 
-  function updatePicker() {
-    var ml = AMOUNTS[amountIdx];
-    document.getElementById('pickVal').innerHTML = ml + '<small>ml</small>';
-    document.getElementById('drink').querySelector('span:last-child').textContent = 'Drink ' + ml;
+  function showAmount(ml) {
+    document.getElementById('drinkAmt').textContent = ml + ' ml';
   }
 
   function render() {
@@ -316,7 +322,7 @@ ul.log li button{font:inherit;font-size:13px;padding:4px 10px;background:transpa
     renderLog();
     renderChart();
     renderHeatmap();
-    updatePicker();
+    showAmount(AMOUNTS[amountIdx]);
     document.getElementById('goal').value = state.goal;
   }
 
@@ -333,29 +339,49 @@ ul.log li button{font:inherit;font-size:13px;padding:4px 10px;background:transpa
     });
   });
 
-  // Swipe to change amount
-  var picker = document.getElementById('picker');
-  var startX = null;
-  picker.addEventListener('pointerdown', function (e) {
+  // Drink button: tap = log, slide left/right = change amount
+  var drink = document.getElementById('drink');
+  var startX = null, startIdx = amountIdx, moved = false;
+  var STEP_PX = 30, MAX_SHIFT = 60;
+
+  drink.addEventListener('pointerdown', function (e) {
     startX = e.clientX;
-    picker.setPointerCapture(e.pointerId);
+    startIdx = amountIdx;
+    moved = false;
+    drink.setPointerCapture(e.pointerId);
+    drink.classList.add('dragging');
   });
-  picker.addEventListener('pointerup', function (e) {
+
+  drink.addEventListener('pointermove', function (e) {
     if (startX === null) return;
     var dx = e.clientX - startX;
-    startX = null;
-    if (Math.abs(dx) > 25) {
-      var step = dx < 0 ? 1 : -1;
-      amountIdx = Math.max(0, Math.min(AMOUNTS.length - 1, amountIdx + step));
-      save(); updatePicker();
-      if (navigator.vibrate) navigator.vibrate(8);
-    }
+    if (!moved && Math.abs(dx) > 8) moved = true;
+    if (!moved) return;
+    var steps = Math.round(dx / STEP_PX);
+    amountIdx = Math.max(0, Math.min(AMOUNTS.length - 1, startIdx + steps));
+    showAmount(AMOUNTS[amountIdx]);
+    var shift = Math.max(-MAX_SHIFT, Math.min(MAX_SHIFT, dx));
+    drink.style.transform = 'translateX(' + shift + 'px)';
   });
-  picker.addEventListener('pointercancel', function () { startX = null; });
 
-  document.getElementById('drink').addEventListener('click', function () {
-    addWater(AMOUNTS[amountIdx]);
-  });
+  function endDrag(e) {
+    if (startX === null) return;
+    var wasMoved = moved;
+    startX = null;
+    moved = false;
+    drink.classList.remove('dragging');
+    drink.style.transform = '';
+    if (wasMoved) {
+      save();
+      if (navigator.vibrate) navigator.vibrate(8);
+    } else if (e.type === 'pointerup') {
+      addWater(AMOUNTS[amountIdx]);
+    }
+    showAmount(AMOUNTS[amountIdx]);
+  }
+
+  drink.addEventListener('pointerup', endDrag);
+  drink.addEventListener('pointercancel', endDrag);
 
   document.getElementById('undo').addEventListener('click', function () {
     var k = todayKey();
