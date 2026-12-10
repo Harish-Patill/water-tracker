@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="A simple daily water intake tracker. Set a daily goal, log drinks with quick buttons or a custom amount, see today's progress ring, and review the last 7 days of intake.">
+<title>Water Tracker</title>
+<style>
+:root{--bg:#eef6fb;--card:#ffffff;--text:#1b2b36;--muted:#6b7f8c;--accent:#1e88e5;--accent-soft:#e3f1fc;--track:#dbe9f3;--danger:#e53935;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1a22;--card:#17262f;--text:#e8f1f7;--muted:#8aa0ae;--accent:#4fa8f0;--accent-soft:#1d3142;--track:#22353f;--danger:#ef5350;}}
+:root[data-theme="dark"]{--bg:#0f1a22;--card:#17262f;--text:#e8f1f7;--muted:#8aa0ae;--accent:#4fa8f0;--accent-soft:#1d3142;--track:#22353f;--danger:#ef5350;}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px;}
+.wrap{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
+h1{font-size:22px;font-weight:700;text-align:center;padding-top:6px;}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.05);}
+.card h2{font-size:15px;color:var(--muted);font-weight:600;margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em;}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.ring{position:relative;width:200px;height:200px;}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%;}
+.ring .bg{stroke:var(--track);}
+.ring .fg{stroke:var(--accent);transition:stroke-dashoffset .5s ease;}
+.ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-text .big{font-size:32px;font-weight:700;}
+.ring-text .small{font-size:13px;color:var(--muted);}
+.status{font-size:14px;color:var(--muted);text-align:center;}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:12px 8px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:15px;transition:transform .08s;}
+button:active{transform:scale(.97);}
+button.primary{background:var(--accent);color:#fff;}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--track);}
+button.danger{background:transparent;color:var(--danger);border:1px solid var(--track);}
+.row{display:flex;gap:8px;align-items:center;}
+input[type=number]{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--track);background:var(--bg);color:var(--text);}
+.row button{flex:0 0 auto;}
+.utility{display:flex;gap:10px;}
+.utility button{flex:1;font-size:14px;padding:10px;}
+ul.log{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;}
+ul.log li{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border-radius:12px;font-size:15px;}
+ul.log li .time{color:var(--muted);font-size:13px;}
+ul.log li button{padding:4px 10px;font-size:13px;background:transparent;color:var(--danger);}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:12px 0;}
+.chart{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:150px;padding-top:6px;}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
+.bar{width:100%;max-width:36px;background:var(--track);border-radius:8px 8px 4px 4px;position:relative;height:100%;display:flex;align-items:flex-end;overflow:hidden;}
+.bar div{width:100%;background:var(--accent);border-radius:8px 8px 4px 4px;transition:height .4s ease;}
+.bar div.met{background:#43a047;}
+.col span{font-size:11px;color:var(--muted);}
+.goalrow{display:flex;gap:8px;align-items:center;}
+.hint{font-size:12px;color:var(--muted);margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💧 Water Tracker</h1>
+
+  <div class="card">
+    <div class="ring-wrap">
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="12"></circle>
+          <circle id="fg" class="fg" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+        </svg>
+        <div class="ring-text">
+          <div class="big" id="pctText">0%</div>
+          <div class="small" id="amountText">0 / 2500 ml</div>
+        </div>
+      </div>
+      <div class="status" id="status">Let's get started!</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Add water</h2>
+    <div class="btns">
+      <button data-ml="150">+150 ml</button>
+      <button data-ml="250">+250 ml</button>
+      <button data-ml="500">+500 ml</button>
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <input type="number" id="custom" placeholder="Custom ml" min="1" max="5000" inputmode="numeric">
+      <button class="primary" id="addCustom">Add</button>
+    </div>
+    <div class="utility" style="margin-top:12px;">
+      <button class="ghost" id="undo">Undo last</button>
+      <button class="danger" id="reset">Reset today</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Today's log</h2>
+    <ul class="log" id="log"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Last 7 days</h2>
+    <div class="chart" id="chart"></div>
+    <div class="hint">Green bars mean you hit your goal.</div>
+  </div>
+
+  <div class="card">
+    <h2>Daily goal</h2>
+    <div class="goalrow">
+      <input type="number" id="goal" min="500" max="10000" step="50" inputmode="numeric">
+      <button class="primary" id="saveGoal">Save</button>
+    </div>
+    <div class="hint">Default is 2500 ml, roughly 8 glasses.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY = 'water-tracker-v1';
+  var CIRC = 2 * Math.PI * 52;
+  var state = { goal: 2500, days: {} };
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && typeof saved === 'object') {
+      if (saved.goal) state.goal = saved.goal;
+      if (saved.days) state.days = saved.days;
+    }
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayKey() { return keyOf(new Date()); }
+  function entriesFor(k) { return state.days[k] || []; }
+  function totalFor(k) {
+    return entriesFor(k).reduce(function (s, e) { return s + e.ml; }, 0);
+  }
+
+  function addWater(ml) {
+    ml = Math.round(ml);
+    if (!ml || ml < 1 || ml > 5000) return;
+    var k = todayKey();
+    if (!state.days[k]) state.days[k] = [];
+    state.days[k].push({ ml: ml, t: Date.now() });
+    save();
+    render();
+  }
+
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    var h = d.getHours(), m = d.getMinutes();
+    var ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) h = 12;
+    return h + ':' + pad(m) + ' ' + ap;
+  }
+
+  function renderRing(total) {
+    var pct = state.goal > 0 ? Math.min(100, Math.round(total / state.goal * 100)) : 0;
+    document.getElementById('fg').style.strokeDashoffset = CIRC * (1 - pct / 100);
+    document.getElementById('pctText').textContent = pct + '%';
+    document.getElementById('amountText').textContent = total.toLocaleString() + ' / ' + state.goal.toLocaleString() + ' ml';
+    var status;
+    if (total === 0) status = 'Start your day with a glass of water.';
+    else if (total >= state.goal) status = 'Goal reached! Great job 🎉';
+    else status = (state.goal - total).toLocaleString() + ' ml to go.';
+    document.getElementById('status').textContent = status;
+  }
+
+  function renderLog() {
+    var list = document.getElementById('log');
+    var entries = entriesFor(todayKey());
+    if (!entries.length) {
+      list.innerHTML = '<li class="empty" style="display:block;background:none">No water logged yet today.</li>';
+      return;
+    }
+    list.innerHTML = '';
+    for (var i = entries.length - 1; i >= 0; i--) {
+      (function (idx) {
+        var e = entries[idx];
+        var li = document.createElement('li');
+        var left = document.createElement('div');
+        left.textContent = e.ml + ' ml';
+        var time = document.createElement('span');
+        time.className = 'time';
+        time.textContent = '  ' + fmtTime(e.t);
+        left.appendChild(time);
+        var del = document.createElement('button');
+        del.textContent = 'Delete';
+        del.onclick = function () {
+          state.days[todayKey()].splice(idx, 1);
+          save(); render();
+        };
+        li.appendChild(left);
+        li.appendChild(del);
+        list.appendChild(li);
+      })(i);
+    }
+  }
+
+  function renderChart() {
+    var chart = document.getElementById('chart');
+    chart.innerHTML = '';
+    var now = new Date();
+    var maxVal = state.goal;
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var k = keyOf(d);
+      var t = totalFor(k);
+      if (t > maxVal) maxVal = t;
+    }
+    for (var j = 6; j >= 0; j--) {
+      var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - j);
+      var key = keyOf(dt);
+      var tot = totalFor(key);
+      var h = Math.max(tot > 0 ? 4 : 0, Math.round(tot / maxVal * 100));
+      var col = document.createElement('div');
+      col.className = 'col';
+      var bar = document.createElement('div');
+      bar.className = 'bar';
+      var fill = document.createElement('div');
+      fill.style.height = h + '%';
+      if (tot >= state.goal) fill.className = 'met';
+      fill.title = tot + ' ml';
+      bar.appendChild(fill);
+      var label = document.createElement('span');
+      label.textContent = j === 0 ? 'Today' : dt.toLocaleDateString('en-US', { weekday: 'short' });
+      col.appendChild(bar);
+      col.appendChild(label);
+      chart.appendChild(col);
+    }
+  }
+
+  function render() {
+    var total = totalFor(todayKey());
+    renderRing(total);
+    renderLog();
+    renderChart();
+    document.getElementById('goal').value = state.goal;
+  }
+
+  document.querySelectorAll('button[data-ml]').forEach(function (b) {
+    b.addEventListener('click', function () { addWater(Number(b.getAttribute('data-ml'))); });
+  });
+
+  document.getElementById('addCustom').addEventListener('click', function () {
+    var input = document.getElementById('custom');
+    addWater(Number(input.value));
+    input.value = '';
+  });
+
+  document.getElementById('custom').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('addCustom').click();
+  });
+
+  document.getElementById('undo').addEventListener('click', function () {
+    var k = todayKey();
+    if (entriesFor(k).length) { state.days[k].pop(); save(); render(); }
+  });
+
+  // Two-tap confirm (window.confirm is not available in published pages)
+  var resetBtn = document.getElementById('reset');
+  var resetArmed = false, resetTimer = null;
+  resetBtn.addEventListener('click', function () {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.textContent = 'Tap again to confirm';
+      resetTimer = setTimeout(function () {
+        resetArmed = false;
+        resetBtn.textContent = 'Reset today';
+      }, 3000);
+    } else {
+      clearTimeout(resetTimer);
+      resetArmed = false;
+      resetBtn.textContent = 'Reset today';
+      state.days[todayKey()] = [];
+      save(); render();
+    }
+  });
+
+  document.getElementById('saveGoal').addEventListener('click', function () {
+    var v = Number(document.getElementById('goal').value);
+    if (v >= 500 && v <= 10000) {
+      state.goal = Math.round(v);
+      save(); render();
+    }
+  });
+
+  render();
+  // Refresh at midnight-ish so a new day starts cleanly if left open
+  setInterval(render, 60000);
+})();
+</script>
+</body>
+</html>
